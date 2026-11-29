@@ -280,7 +280,7 @@ function exportarWhatsApp() {
   pendentes.forEach(t => linhasAlertas.push(`- ${t.tipo}: ${t.titulo} (${t.data})`));
 
   const texto = [
-    `🐄 *RESUMO LEITEFÁCIL — ${configConta.nomePropriedade}*`,
+    `🐄 *RESUMO GESTÃOLEITE — ${configConta.nomePropriedade}*`,
     `👤 Produtor(a): ${configConta.nomeProdutor}`,
     `📅 Data: ${dataCurta}`,
     ``,
