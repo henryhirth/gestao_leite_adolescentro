@@ -1,0 +1,74 @@
+/* =========================================================================
+   LEITEFÁCIL — ESTILOS CUSTOMIZADOS DE ALTO CONTRASTE E ERGONOMIA MOBILE
+   ========================================================================= */
+
+:root {
+  --cor-verde-escuro: #14532d;
+  --cor-verde-principal: #166534;
+  --cor-verde-claro: #dcfce7;
+  --cor-texto-principal: #111827;
+  --cor-texto-secundario: #374151;
+  --cor-fundo: #f3f4f6;
+}
+
+/* Elimina atraso de toque e brilho azul padrão em telas móveis */
+* {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto-principal);
+  overflow-x: hidden;
+}
+
+/* Feedback tátil suave ao pressionar botões grandes no campo */
+button:active,
+a:active {
+  transform: scale(0.98);
+}
+
+/* Animação de entrada suave para troca de abas */
+.tab-content {
+  animation: fadeInTela 0.18s ease-out;
+}
+
+@keyframes fadeInTela {
+  from {
+    opacity: 0.4;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animação da notificação flutuante (Toast) */
+.toast-box {
+  animation: slideDownToast 0.22s ease-out;
+}
+
+@keyframes slideDownToast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Melhoria de contraste e tamanho para inputs numéricos e seletores no sol */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 1;
+  height: 36px;
+}
+
+select {
+  appearance: auto;
+}

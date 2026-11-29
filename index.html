@@ -4,31 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>LeiteFácil — Gestão Leiteira Simples</title>
+
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Configuração de cores personalizadas de alto contraste para o campo -->
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
             agro: {
-              dark: '#14532d',    // Verde-floresta escuro (alto contraste)
-              primary: '#166534', // Verde principal
-              light: '#dcfce7',   // Verde suave para destaques
-              ink: '#111827',     // Cinza quase preto para leitura sob o sol
-              muted: '#374151',   // Cinza escuro para textos secundários
-              bg: '#f3f4f6'       // Fundo cinza claro neutro
+              dark: '#14532d',
+              primary: '#166534',
+              light: '#dcfce7',
+              ink: '#111827',
+              muted: '#374151',
+              bg: '#f3f4f6'
             }
           }
         }
       }
     }
   </script>
-  <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  </style>
+
+  <!-- Estilos Customizados -->
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="bg-agro-bg text-agro-ink min-h-screen pb-28 select-none">
 
@@ -36,34 +35,48 @@
        CABEÇALHO FIXO (ALTO CONTRASTE)
        ===================================================================== -->
   <header class="bg-agro-dark text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-lg mx-auto px-4 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="bg-white text-agro-dark p-2 rounded-xl font-black text-lg leading-none">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="bg-white text-agro-dark p-2 rounded-xl font-black text-lg leading-none shrink-0">
           LF
         </div>
-        <div>
+        <div class="min-w-0">
           <h1 class="text-xl font-extrabold tracking-tight leading-none">LeiteFácil</h1>
-          <p class="text-xs text-green-200 font-medium mt-0.5">Sítio Santa Luzia</p>
+          <p id="header-nome-propriedade" class="text-xs text-green-200 font-semibold mt-0.5 truncate">
+            Sítio Santa Luzia
+          </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <!-- Botão de Configurações Rápidas (Preço do Leite e Meta) -->
-        <button onclick="abrirModalConfig()" title="Ajustar Preço do Leite e Meta Diária"
-          class="text-xs bg-green-800 hover:bg-green-700 active:bg-green-950 border border-green-600 px-3 py-2 rounded-lg font-semibold transition">
-          ⚙️ Preço/Meta
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Botão de Alternância Rápida entre Modo Demo e Modo Real -->
+        <button onclick="alternarModoOperacao()" id="btn-modo-header"
+          title="Alternar entre Modo Demonstração e Uso Real"
+          class="text-xs px-2.5 py-2 rounded-lg font-extrabold border transition active:scale-95">
+          Modo Demo
         </button>
-        <!-- Botão útil para apresentações acadêmicas: restaura os dados iniciais -->
-        <button onclick="resetarDadosDemo()" title="Restaurar dados iniciais da demonstração"
-          class="text-xs bg-green-800 hover:bg-green-700 active:bg-green-950 border border-green-600 px-2.5 py-2 rounded-lg font-semibold transition">
-          ↻ Reset
+
+        <!-- Botão de Configurações da Conta, Preço e Meta -->
+        <button onclick="abrirModalConfig()" title="Configurações da Propriedade, Preço e Meta"
+          class="text-xs bg-green-800 hover:bg-green-700 active:bg-green-950 border border-green-600 px-2.5 py-2 rounded-lg font-bold transition">
+          ⚙️ Conta
+        </button>
+      </div>
+    </div>
+
+    <!-- Faixa de Aviso quando estiver no Modo Demonstração -->
+    <div id="faixa-modo-demo" class="bg-amber-400 text-gray-950 text-xs font-extrabold px-4 py-1.5">
+      <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+        <span>🧪 MODO DEMONSTRAÇÃO (Dados fictícios)</span>
+        <button onclick="resetarDadosDemo()" class="underline font-black">
+          ↻ Restaurar Demo
         </button>
       </div>
     </div>
   </header>
 
-  <!-- NOTIFICAÇÃO FLUTUANTE (FEEDBACK VISUAL IMEDIATO) -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden w-[92%] max-w-md bg-gray-900 text-white px-4 py-3.5 rounded-xl shadow-2xl border-l-4 border-green-400 font-bold text-base text-center">
+  <!-- NOTIFICAÇÃO FLUTUANTE (TOAST) -->
+  <div id="toast" class="toast-box fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden w-[92%] max-w-md bg-gray-900 text-white px-4 py-3.5 rounded-xl shadow-2xl border-l-4 border-green-400 font-bold text-base text-center">
     Ação realizada!
   </div>
 
@@ -77,14 +90,17 @@
          ******************************************************************* -->
     <section id="tab-inicio" class="tab-content space-y-4">
       
-      <!-- Saudação e Data -->
-      <div class="flex items-center justify-between">
+      <!-- Saudação Personalizada e Data Real -->
+      <div class="flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-2xl font-extrabold text-agro-ink">Resumo de Hoje</h2>
+          <p id="saudacao-produtor" class="text-xs font-extrabold uppercase tracking-wider text-agro-primary">
+            Olá, Produtor Rural
+          </p>
+          <h2 class="text-2xl font-extrabold text-agro-ink leading-tight">Resumo de Hoje</h2>
           <p id="data-hoje" class="text-sm font-semibold text-agro-muted"></p>
         </div>
         <button onclick="mudarAba('ordenha')"
-          class="bg-agro-primary hover:bg-agro-dark active:scale-95 text-white font-extrabold text-sm px-4 py-3 rounded-xl shadow transition">
+          class="bg-agro-primary hover:bg-agro-dark active:scale-95 text-white font-extrabold text-sm px-4 py-3 rounded-xl shadow transition shrink-0">
           + Lançar Leite
         </button>
       </div>
@@ -149,17 +165,18 @@
         <span>📲 Enviar Resumo no WhatsApp</span>
       </button>
 
-      <!-- Gráfico Simples de Produção (Últimos 7 Dias) -->
+      <!-- Gráfico Dinâmico de Produção (Últimos 7 Dias) -->
       <div class="bg-white p-4 rounded-2xl border-2 border-gray-300 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-extrabold text-agro-ink">Produção — Últimos 7 Dias</h3>
           <span class="text-xs font-bold bg-agro-light text-agro-dark px-2.5 py-1 rounded-md">Litros / dia</span>
         </div>
         <div id="grafico-7-dias" class="grid grid-cols-7 gap-2 items-end h-40 pt-6 pb-1 px-1 border-b-2 border-gray-200">
+          <!-- Barras geradas dinamicamente via JS -->
         </div>
       </div>
 
-      <!-- Alertas Próximos (Vacinação / Parto / Carência) -->
+      <!-- Alertas Próximos (Carência / Vacinação / Parto) -->
       <div class="bg-white p-4 rounded-2xl border-2 border-gray-300 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-extrabold text-agro-ink">Alertas Próximos</h3>
@@ -239,6 +256,15 @@
         <p id="texto-aviso-carencia" class="text-xs font-bold leading-relaxed"></p>
       </div>
 
+      <!-- Aviso caso não existam vacas em lactação cadastradas (ex: Modo Real do zero) -->
+      <div id="aviso-sem-vacas-lactacao" class="hidden bg-white p-6 rounded-2xl border-2 border-gray-300 text-center space-y-3">
+        <p class="text-lg font-extrabold text-agro-ink">Nenhuma vaca em lactação cadastrada</p>
+        <p class="text-sm text-agro-muted">Cadastre suas vacas na aba Rebanho antes de registrar a ordenha.</p>
+        <button onclick="mudarAba('rebanho')" class="bg-agro-primary text-white font-extrabold px-5 py-3 rounded-xl text-sm">
+          Ir para Meu Rebanho
+        </button>
+      </div>
+
       <form id="form-ordenha" onsubmit="salvarOrdenha(event)" class="bg-white p-5 rounded-2xl border-2 border-gray-300 shadow-sm space-y-5">
         
         <!-- Passo 1: Selecionar Vaca -->
@@ -248,7 +274,6 @@
           </label>
           <select id="select-vaca-ordenha" onchange="verificarVacaSelecionadaOrdenha()" required
             class="w-full h-14 px-4 text-lg font-bold bg-gray-50 border-2 border-gray-400 rounded-xl focus:border-agro-primary focus:outline-none">
-            <!-- Opções preenchidas via JS -->
           </select>
           <!-- Alerta de bloqueio se a vaca selecionada estiver em carência -->
           <div id="alerta-bloqueio-vaca" class="hidden mt-2.5 bg-red-600 text-white p-3.5 rounded-xl font-extrabold text-sm">
@@ -256,7 +281,7 @@
           </div>
         </div>
 
-        <!-- Passo 2: Turno (Botões de Seleção Grande) -->
+        <!-- Passo 2: Turno -->
         <div>
           <span class="block text-base font-extrabold text-agro-ink mb-2">
             2. Qual o turno?
@@ -286,7 +311,7 @@
               Litros
             </span>
           </div>
-          <!-- Botões rápidos de incremento para facilitar digitação no campo -->
+          <!-- Botões rápidos de incremento -->
           <div class="grid grid-cols-4 gap-2 mt-2.5">
             <button type="button" onclick="somarLitros(5)" class="py-2 bg-gray-200 hover:bg-gray-300 rounded-lg font-extrabold text-sm text-agro-ink">+5 L</button>
             <button type="button" onclick="somarLitros(10)" class="py-2 bg-gray-200 hover:bg-gray-300 rounded-lg font-extrabold text-sm text-agro-ink">+10 L</button>
@@ -306,7 +331,6 @@
       <div class="bg-white p-4 rounded-2xl border-2 border-gray-300 shadow-sm">
         <h3 class="text-base font-extrabold text-agro-ink mb-3">Lançamentos de Hoje</h3>
         <div id="historico-ordenhas-hoje" class="divide-y divide-gray-200">
-          <!-- Preenchido via JS -->
         </div>
       </div>
     </section>
@@ -329,14 +353,12 @@
 
       <!-- Lista de Tarefas Pendentes -->
       <div class="space-y-3" id="lista-manejo-pendente">
-        <!-- Preenchido via JS -->
       </div>
 
       <!-- Tarefas Concluídas -->
       <div class="pt-4">
         <h3 class="text-sm font-extrabold uppercase tracking-wider text-agro-muted mb-2.5">Concluídos Recentemente</h3>
         <div class="space-y-2 opacity-80" id="lista-manejo-concluido">
-          <!-- Preenchido via JS -->
         </div>
       </div>
     </section>
@@ -344,7 +366,7 @@
   </main>
 
   <!-- =====================================================================
-       MODAL: FICHA DETALHADA DO ANIMAL (COM INTERRUPTOR DE CARÊNCIA)
+       MODAL: FICHA DETALHADA DO ANIMAL
        ===================================================================== -->
   <div id="modal-ficha" class="fixed inset-0 bg-black/70 z-40 hidden flex items-end sm:items-center justify-center p-3">
     <div class="bg-white w-full max-w-md rounded-2xl p-5 border-2 border-gray-300 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
@@ -379,11 +401,9 @@
 
       <!-- Interruptor Crítico de Carência / Mastite -->
       <div id="box-carencia-ficha" class="p-3.5 rounded-xl border-2 transition space-y-2">
-        <div class="flex items-center justify-between">
-          <div>
-            <span class="text-xs font-black uppercase block">Segurança Sanitária do Leite</span>
-            <strong id="status-carencia-texto" class="text-sm font-extrabold">Leite liberado para o tanque</strong>
-          </div>
+        <div>
+          <span class="text-xs font-black uppercase block">Segurança Sanitária do Leite</span>
+          <strong id="status-carencia-texto" class="text-sm font-extrabold">Leite liberado para o tanque</strong>
         </div>
         <button type="button" id="btn-toggle-carencia"
           class="w-full h-12 rounded-xl font-extrabold text-sm transition shadow-sm">
@@ -404,26 +424,63 @@
   </div>
 
   <!-- =====================================================================
-       MODAL: CONFIGURAÇÕES FINANCEIRAS E META DIÁRIA
+       MODAL: CONFIGURAÇÕES DA CONTA, PREÇO E META DIÁRIA + MODO DE USO
        ===================================================================== -->
   <div id="modal-config" class="fixed inset-0 bg-black/70 z-40 hidden flex items-end sm:items-center justify-center p-3">
-    <form onsubmit="salvarConfiguracoes(event)" class="bg-white w-full max-w-md rounded-2xl p-5 border-2 border-gray-300 shadow-2xl space-y-4">
+    <form onsubmit="salvarConfiguracoes(event)" class="bg-white w-full max-w-md rounded-2xl p-5 border-2 border-gray-300 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gray-200 pb-3">
-        <h3 class="text-xl font-black text-agro-ink">Preço do Leite & Meta</h3>
+        <h3 class="text-xl font-black text-agro-ink">Configurações da Conta</h3>
         <button type="button" onclick="fecharModal('modal-config')" class="bg-gray-200 font-black px-3 py-1.5 rounded-lg text-sm">✕</button>
       </div>
-      <div>
-        <label class="block text-sm font-extrabold text-agro-ink mb-1">Preço pago pelo Laticínio (R$ / Litro)</label>
-        <input type="number" id="config-preco-litro" step="0.01" min="0.50" max="20" required
-          class="w-full h-14 px-4 text-xl font-black border-2 border-gray-400 rounded-xl bg-gray-50" />
+
+      <!-- Seletor de Modo de Operação -->
+      <div class="bg-gray-100 p-3.5 rounded-xl border border-gray-300 space-y-2">
+        <span class="block text-xs font-black uppercase text-agro-muted">Ambiente de Dados</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-config-demo" onclick="selecionarModoViaConfig('demo')"
+            class="h-11 rounded-lg font-extrabold text-xs border-2 transition">
+            🧪 Modo Demo
+          </button>
+          <button type="button" id="btn-config-real" onclick="selecionarModoViaConfig('real')"
+            class="h-11 rounded-lg font-extrabold text-xs border-2 transition">
+            🚜 Uso Real (Do Zero)
+          </button>
+        </div>
+        <p class="text-[11px] font-semibold text-agro-muted leading-snug">
+          Os dados do Modo Demo e do Uso Real ficam salvos separadamente no navegador.
+        </p>
       </div>
-      <div>
-        <label class="block text-sm font-extrabold text-agro-ink mb-1">Meta Diária de Produção (Litros)</label>
-        <input type="number" id="config-meta-diaria" step="1" min="10" max="5000" required
-          class="w-full h-14 px-4 text-xl font-black border-2 border-gray-400 rounded-xl bg-gray-50" />
+
+      <!-- Personalização da Propriedade -->
+      <div class="grid grid-cols-1 gap-3">
+        <div>
+          <label class="block text-xs font-extrabold text-agro-ink mb-1">Nome da Propriedade / Sítio</label>
+          <input type="text" id="config-nome-propriedade" required placeholder="Ex: Sítio Santa Luzia"
+            class="w-full h-12 px-3.5 text-base font-bold border-2 border-gray-400 rounded-xl bg-gray-50" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-agro-ink mb-1">Nome do Produtor(a)</label>
+          <input type="text" id="config-nome-produtor" required placeholder="Ex: Sr. José da Silva"
+            class="w-full h-12 px-3.5 text-base font-bold border-2 border-gray-400 rounded-xl bg-gray-50" />
+        </div>
       </div>
+
+      <!-- Parâmetros Financeiros e Meta -->
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-extrabold text-agro-ink mb-1">Preço Laticínio (R$/L)</label>
+          <input type="number" id="config-preco-litro" step="0.01" min="0.50" max="20" required
+            class="w-full h-12 px-3 text-lg font-black border-2 border-gray-400 rounded-xl bg-gray-50" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-agro-ink mb-1">Meta Diária (Litros)</label>
+          <input type="number" id="config-meta-diaria" step="1" min="10" max="5000" required
+            class="w-full h-12 px-3 text-lg font-black border-2 border-gray-400 rounded-xl bg-gray-50" />
+        </div>
+      </div>
+
       <button type="submit" class="w-full h-14 bg-agro-primary text-white font-black text-base rounded-xl shadow">
-        ✓ Salvar Configurações
+        ✓ Salvar Alterações
       </button>
     </form>
   </div>
@@ -465,6 +522,10 @@
             <option value="Novilha">Novilha</option>
           </select>
         </div>
+      </div>
+      <div>
+        <label class="block text-xs font-extrabold mb-1">Observação (Opcional)</label>
+        <input type="text" id="nova-vaca-obs" placeholder="Ex: Recém-parida, 1ª cria" class="w-full h-12 px-3 border-2 border-gray-400 rounded-xl font-bold" />
       </div>
       <button type="submit" class="w-full h-14 bg-agro-primary text-white font-black text-base rounded-xl shadow">
         Salvar no Rebanho
@@ -552,694 +613,8 @@
     </div>
   </nav>
 
-  <!-- =====================================================================
-       LÓGICA DO APLICATIVO (JAVASCRIPT PURO + LOCALSTORAGE)
-       ===================================================================== -->
-  <script>
-    const STORAGE_KEY = 'leitefacil_agro_v2';
-
-    // Dados fictícios iniciais realistas de uma pequena propriedade leiteira
-    const DADOS_INICIAIS = {
-      config: {
-        precoLitro: 2.45,
-        metaDiaria: 130
-      },
-      animais: [
-        { id: 1, brinco: '101', nome: 'Mimosa', raca: 'Girolando', status: 'Em lactação', idade: '4 anos', carencia: false, obs: 'Excelente persistência de lactação. Prenhez confirmada (3 meses).' },
-        { id: 2, brinco: '102', nome: 'Estrela', raca: 'Holandesa', status: 'Em lactação', idade: '5 anos', carencia: false, obs: 'Alta produção. Atenção à dieta mineral no pós-ordenha.' },
-        { id: 3, brinco: '103', nome: 'Boneca', raca: 'Jersey', status: 'Em lactação', idade: '3 anos', carencia: false, obs: 'Leite com alto teor de sólidos e gordura.' },
-        { id: 4, brinco: '104', nome: 'Malhada', raca: 'Girolando', status: 'Em lactação', idade: '6 anos', carencia: true, obs: 'Em tratamento de mastite leve (quarto posterior direito). Descartar leite por 4 dias.' },
-        { id: 5, brinco: '105', nome: 'Princesa', raca: 'Gir Leiteiro', status: 'Seca', idade: '5 anos', carencia: false, obs: 'Em período seco pré-parto. Piquete maternidade.' },
-        { id: 6, brinco: '106', nome: 'Aurora', raca: 'Girolando', status: 'Novilha', idade: '18 meses', carencia: false, obs: 'Apta para primeira inseminação artificial neste ciclo.' },
-        { id: 7, brinco: '107', nome: 'Canela', raca: 'Jersey', status: 'Novilha', idade: '14 meses', carencia: false, obs: 'Desenvolvimento corporal dentro da meta.' }
-      ],
-      ordenhasHoje: [
-        { id: 1001, animalId: 1, animalNome: 'Mimosa (#101)', turno: 'Manhã', litros: 16.5, hora: '06:15' },
-        { id: 1002, animalId: 2, animalNome: 'Estrela (#102)', turno: 'Manhã', litros: 21.0, hora: '06:28' },
-        { id: 1003, animalId: 3, animalNome: 'Boneca (#103)', turno: 'Manhã', litros: 13.5, hora: '06:40' }
-      ],
-      historicoDias: [
-        { dia: 'Dom', litros: 112 },
-        { dia: 'Seg', litros: 118 },
-        { dia: 'Ter', litros: 115 },
-        { dia: 'Qua', litros: 121 },
-        { dia: 'Qui', litros: 119 },
-        { dia: 'Sex', litros: 124 }
-      ],
-      manejo: [
-        { id: 1, tipo: 'Vacinação', titulo: 'Vacina Febre Aftosa — Todo o Rebanho', data: 'Hoje', urgente: true, concluido: false },
-        { id: 2, tipo: 'Parto', titulo: 'Previsão de Parto — Princesa (#105)', data: 'Em 3 dias', urgente: true, concluido: false },
-        { id: 3, tipo: 'Inseminação', titulo: 'Observar cio / Inseminar — Aurora (#106)', data: 'Em 5 dias', urgente: false, concluido: false },
-        { id: 4, tipo: 'Vacinação', titulo: 'Vermifugação das Novilhas', data: 'Concluído ontem', urgente: false, concluido: true }
-      ]
-    };
-
-    let estado = carregarEstado();
-    let filtroAtual = 'Todos';
-
-    function carregarEstado() {
-      const salvo = localStorage.getItem(STORAGE_KEY);
-      if (salvo) {
-        const parsed = JSON.parse(salvo);
-        if (!parsed.config) parsed.config = { precoLitro: 2.45, metaDiaria: 130 };
-        return parsed;
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DADOS_INICIAIS));
-      return JSON.parse(JSON.stringify(DADOS_INICIAIS));
-    }
-
-    function salvarEstado() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
-    }
-
-    function formatarMoeda(valor) {
-      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    function resetarDadosDemo() {
-      if (confirm('Deseja restaurar os dados originais da demonstração?')) {
-        estado = JSON.parse(JSON.stringify(DADOS_INICIAIS));
-        salvarEstado();
-        renderizarTudo();
-        mostrarToast('Dados da demonstração restaurados!');
-      }
-    }
-
-    // Navegação entre abas
-    function mudarAba(aba) {
-      document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
-      document.getElementById(`tab-${aba}`).classList.remove('hidden');
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.remove('text-agro-dark', 'border-agro-dark', 'font-extrabold');
-        btn.classList.add('text-agro-muted', 'border-transparent', 'font-bold');
-      });
-
-      const ativo = document.getElementById(`nav-${aba}`);
-      ativo.classList.remove('text-agro-muted', 'border-transparent', 'font-bold');
-      ativo.classList.add('text-agro-dark', 'border-agro-dark', 'font-extrabold');
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function mostrarToast(mensagem) {
-      const toast = document.getElementById('toast');
-      toast.textContent = mensagem;
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 3000);
-    }
-
-    // =====================================================================
-    // CONFIGURAÇÕES (PREÇO DO LITRO & META DIÁRIA)
-    // =====================================================================
-    function abrirModalConfig() {
-      document.getElementById('config-preco-litro').value = estado.config.precoLitro.toFixed(2);
-      document.getElementById('config-meta-diaria').value = estado.config.metaDiaria;
-      document.getElementById('modal-config').classList.remove('hidden');
-    }
-
-    function salvarConfiguracoes(e) {
-      e.preventDefault();
-      const novoPreco = parseFloat(document.getElementById('config-preco-litro').value);
-      const novaMeta = parseFloat(document.getElementById('config-meta-diaria').value);
-
-      if (novoPreco > 0 && novaMeta > 0) {
-        estado.config.precoLitro = novoPreco;
-        estado.config.metaDiaria = novaMeta;
-        salvarEstado();
-        fecharModal('modal-config');
-        renderizarDashboard();
-        mostrarToast('✓ Preço do leite e meta atualizados!');
-      }
-    }
-
-    // =====================================================================
-    // RENDERIZAÇÃO DO DASHBOARD
-    // =====================================================================
-    function renderizarDashboard() {
-      const opcoesData = { weekday: 'long', day: '2-digit', month: 'long' };
-      const dataFormatada = new Date().toLocaleDateString('pt-BR', opcoesData);
-      document.getElementById('data-hoje').textContent = dataFormatada.charAt(0).toUpperCase() + dataFormatada.slice(1);
-
-      const totalLitrosHoje = estado.ordenhasHoje.reduce((acc, item) => acc + Number(item.litros), 0);
-      const vacasLactacao = estado.animais.filter(a => a.status === 'Em lactação').length;
-      const mediaPorVaca = vacasLactacao > 0 ? (totalLitrosHoje / vacasLactacao).toFixed(1) : 0;
-
-      // KPIs de Leite e Rebanho
-      document.getElementById('kpi-litros-hoje').textContent = totalLitrosHoje.toFixed(1).replace('.0', '');
-      document.getElementById('kpi-ordenhas-hoje').textContent = `${estado.ordenhasHoje.length} ordenha(s) no tanque`;
-      document.getElementById('kpi-vacas-lactacao').textContent = vacasLactacao;
-      document.getElementById('kpi-media-vaca').textContent = `Média: ${mediaPorVaca} L/vaca`;
-
-      // Barra de Progresso da Meta Diária
-      const meta = estado.config.metaDiaria || 130;
-      const pctMeta = Math.min(Math.round((totalLitrosHoje / meta) * 100), 100);
-      document.getElementById('texto-meta-progresso').textContent = `Meta diária: ${totalLitrosHoje.toFixed(1).replace('.0', '')} / ${meta} L (${pctMeta}%)`;
-      const barraMeta = document.getElementById('barra-meta-diaria');
-      barraMeta.style.width = `${pctMeta}%`;
-      barraMeta.className = pctMeta >= 100
-        ? 'h-full bg-green-600 transition-all duration-500 rounded-full'
-        : 'h-full bg-agro-primary transition-all duration-500 rounded-full';
-
-      // Gestão Financeira Estimada
-      const preco = estado.config.precoLitro || 2.45;
-      const receitaHoje = totalLitrosHoje * preco;
-      const litros6Dias = estado.historicoDias.reduce((acc, d) => acc + Number(d.litros), 0);
-      const receita7Dias = (litros6Dias + totalLitrosHoje) * preco;
-
-      document.getElementById('badge-preco-litro').textContent = preco.toFixed(2).replace('.', ',');
-      document.getElementById('kpi-receita-hoje').textContent = formatarMoeda(receitaHoje);
-      document.getElementById('kpi-receita-7dias').textContent = formatarMoeda(receita7Dias);
-
-      // Gráfico de 7 dias
-      const dadosGrafico = [...estado.historicoDias, { dia: 'Hoje', litros: totalLitrosHoje, hoje: true }];
-      const maxLitros = Math.max(...dadosGrafico.map(d => d.litros), meta, 130);
-
-      const containerGrafico = document.getElementById('grafico-7-dias');
-      containerGrafico.innerHTML = dadosGrafico.map(item => {
-        const alturaPercentual = Math.max(Math.round((item.litros / maxLitros) * 100), 12);
-        const corBarra = item.hoje ? 'bg-agro-primary ring-2 ring-green-300' : 'bg-gray-400';
-        const corTexto = item.hoje ? 'text-agro-dark font-black' : 'text-agro-muted font-bold';
-
-        return `
-          <div class="flex flex-col items-center justify-end h-full">
-            <span class="text-[11px] ${corTexto} mb-1">${Math.round(item.litros)}</span>
-            <div class="w-full ${corBarra} rounded-t-lg transition-all duration-500" style="height: ${alturaPercentual}%"></div>
-            <span class="text-xs ${corTexto} mt-1.5">${item.dia}</span>
-          </div>
-        `;
-      }).join('');
-
-      // Alertas próximos no Dashboard (inclui vacas em carência no topo!)
-      const vacasCarencia = estado.animais.filter(a => a.carencia);
-      const pendentes = estado.manejo.filter(t => !t.concluido).slice(0, 3);
-      const containerAlertas = document.getElementById('lista-alertas-dashboard');
-
-      let htmlAlertas = '';
-
-      vacasCarencia.forEach(v => {
-        htmlAlertas += `
-          <div class="flex items-center justify-between p-3 rounded-xl border-2 bg-red-50 border-red-400">
-            <div>
-              <span class="text-xs font-black uppercase text-red-800">⚠️ CARÊNCIA / DESCARTAR LEITE</span>
-              <p class="text-sm font-extrabold text-red-950">${v.nome} (#${v.brinco}) em tratamento</p>
-            </div>
-            <button onclick="verFichaAnimal(${v.id})" class="bg-red-700 text-white font-extrabold text-xs px-3 py-2 rounded-lg">
-              Ver Ficha
-            </button>
-          </div>
-        `;
-      });
-
-      pendentes.forEach(t => {
-        htmlAlertas += `
-          <div class="flex items-center justify-between p-3 rounded-xl border ${t.urgente ? 'bg-amber-50 border-amber-300' : 'bg-gray-50 border-gray-200'}">
-            <div>
-              <span class="text-xs font-extrabold uppercase ${t.urgente ? 'text-amber-800' : 'text-agro-muted'}">${t.tipo} • ${t.data}</span>
-              <p class="text-sm font-extrabold text-agro-ink">${t.titulo}</p>
-            </div>
-            <button onclick="concluirTarefa(${t.id})" class="bg-white border-2 border-agro-primary text-agro-primary font-extrabold text-xs px-3 py-2 rounded-lg active:bg-agro-primary active:text-white">
-              ✓ Dar Baixa
-            </button>
-          </div>
-        `;
-      });
-
-      if (!htmlAlertas) {
-        htmlAlertas = `<p class="text-sm font-semibold text-green-700 bg-green-50 p-3 rounded-xl">✓ Nenhuma pendência sanitária ou reprodutiva!</p>`;
-      }
-
-      containerAlertas.innerHTML = htmlAlertas;
-    }
-
-    // =====================================================================
-    // EXPORTAR RESUMO PARA WHATSAPP
-    // =====================================================================
-    function exportarWhatsApp() {
-      const dataCurta = new Date().toLocaleDateString('pt-BR');
-      const totalLitrosHoje = estado.ordenhasHoje.reduce((acc, item) => acc + Number(item.litros), 0);
-      const vacasLactacao = estado.animais.filter(a => a.status === 'Em lactação').length;
-      const mediaPorVaca = vacasLactacao > 0 ? (totalLitrosHoje / vacasLactacao).toFixed(1) : 0;
-      const receitaHoje = formatarMoeda(totalLitrosHoje * estado.config.precoLitro);
-
-      const vacasCarencia = estado.animais.filter(a => a.carencia);
-      const pendentes = estado.manejo.filter(t => !t.concluido);
-
-      let linhasAlertas = [];
-      vacasCarencia.forEach(v => linhasAlertas.push(`- ⚠️ CARÊNCIA: ${v.nome} (#${v.brinco}) — Descartar leite`));
-      pendentes.forEach(t => linhasAlertas.push(`- ${t.tipo}: ${t.titulo} (${t.data})`));
-
-      const texto = [
-        `🐄 *RESUMO LEITEFÁCIL — Sítio Santa Luzia*`,
-        `📅 Data: ${dataCurta}`,
-        ``,
-        `🥛 *Produção Hoje:* ${totalLitrosHoje.toFixed(1)} Litros`,
-        `📊 *Média por Vaca:* ${mediaPorVaca} L (${vacasLactacao} em lactação)`,
-        `💰 *Receita Estimada:* ${receitaHoje} (R$ ${estado.config.precoLitro.toFixed(2).replace('.', ',')}/L)`,
-        ``,
-        `🔔 *Alertas do Dia:*`,
-        linhasAlertas.length > 0 ? linhasAlertas.join('\n') : `- Nenhuma pendência hoje.`
-      ].join('\n');
-
-      // Copia para área de transferência
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(texto).catch(() => {});
-      }
-
-      document.getElementById('texto-preview-whatsapp').textContent = texto;
-      document.getElementById('link-abrir-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
-      document.getElementById('modal-whatsapp').classList.remove('hidden');
-      mostrarToast('✓ Resumo copiado para enviar no WhatsApp!');
-    }
-
-    // =====================================================================
-    // RENDERIZAÇÃO DO REBANHO (COM BUSCA E SELO DE CARÊNCIA)
-    // =====================================================================
-    function filtrarRebanho(status) {
-      filtroAtual = status;
-      document.querySelectorAll('.filtro-btn').forEach(btn => {
-        btn.classList.remove('bg-agro-dark', 'text-white', 'shadow');
-        btn.classList.add('text-agro-ink');
-      });
-      const ativo = document.getElementById(`filtro-${status}`);
-      ativo.classList.add('bg-agro-dark', 'text-white', 'shadow');
-      ativo.classList.remove('text-agro-ink');
-
-      renderizarRebanho();
-    }
-
-    function limparBuscaRebanho() {
-      document.getElementById('busca-rebanho').value = '';
-      renderizarRebanho();
-    }
-
-    function renderizarRebanho() {
-      const lista = document.getElementById('lista-animais');
-      const termoInput = document.getElementById('busca-rebanho');
-      const termo = termoInput ? termoInput.value.trim().toLowerCase() : '';
-
-      const btnLimpar = document.getElementById('btn-limpar-busca');
-      if (btnLimpar) {
-        btnLimpar.classList.toggle('hidden', termo.length === 0);
-      }
-
-      const filtrados = estado.animais.filter(a => {
-        const bateStatus = filtroAtual === 'Todos' || a.status === filtroAtual;
-        const bateBusca = !termo ||
-          a.nome.toLowerCase().includes(termo) ||
-          a.brinco.toLowerCase().includes(termo);
-        return bateStatus && bateBusca;
-      });
-
-      if (filtrados.length === 0) {
-        lista.innerHTML = `
-          <div class="bg-white p-6 rounded-2xl border-2 border-gray-300 text-center">
-            <p class="text-base font-extrabold text-agro-ink">Nenhum animal encontrado</p>
-            <p class="text-xs font-medium text-agro-muted mt-1">Tente limpar a busca ou trocar o filtro acima.</p>
-          </div>
-        `;
-        return;
-      }
-
-      lista.innerHTML = filtrados.map(animal => {
-        const emLactacao = animal.status === 'Em lactação';
-        const emCarencia = Boolean(animal.carencia);
-
-        const badgeCor = emLactacao
-          ? 'bg-green-100 text-green-900 border-green-300'
-          : animal.status === 'Seca'
-            ? 'bg-amber-100 text-amber-900 border-amber-300'
-            : 'bg-blue-100 text-blue-900 border-blue-300';
-
-        const bordaCard = emCarencia ? 'border-red-500 bg-red-50/40' : 'border-gray-300 bg-white';
-
-        return `
-          <div class="${bordaCard} p-4 rounded-2xl border-2 shadow-sm space-y-3">
-            ${emCarencia ? `
-              <div class="bg-red-600 text-white text-xs font-black px-3 py-1.5 rounded-lg tracking-wide text-center">
-                ⚠️ CARÊNCIA — DESCARTAR LEITE
-              </div>
-            ` : ''}
-
-            <div class="flex items-start justify-between">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="bg-gray-900 text-white text-xs font-black px-2.5 py-1 rounded-md">#${animal.brinco}</span>
-                  <h3 class="text-xl font-black text-agro-ink">${animal.nome}</h3>
-                </div>
-                <p class="text-sm font-bold text-agro-muted mt-1">Raça: ${animal.raca} • ${animal.idade}</p>
-              </div>
-              <span class="text-xs font-extrabold px-3 py-1.5 rounded-full border ${badgeCor}">
-                ${animal.status}
-              </span>
-            </div>
-
-            <div class="grid ${emLactacao ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5 pt-1">
-              <button onclick="verFichaAnimal(${animal.id})"
-                class="h-12 bg-gray-100 hover:bg-gray-200 border border-gray-300 text-agro-ink font-extrabold text-sm rounded-xl transition">
-                📋 Ver Ficha
-              </button>
-              ${emLactacao ? `
-                <button onclick="irParaOrdenha(${animal.id})"
-                  class="h-12 ${emCarencia ? 'bg-red-700 hover:bg-red-800' : 'bg-agro-primary hover:bg-agro-dark'} text-white font-extrabold text-sm rounded-xl shadow transition">
-                  ${emCarencia ? '⚠️ Em Carência' : '🥛 Ordenhar'}
-                </button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function verFichaAnimal(id) {
-      const animal = estado.animais.find(a => a.id === id);
-      if (!animal) return;
-
-      const litrosHoje = estado.ordenhasHoje
-        .filter(o => o.animalId === id)
-        .reduce((acc, o) => acc + Number(o.litros), 0);
-
-      document.getElementById('ficha-brinco').textContent = `BRINCO #${animal.brinco}`;
-      document.getElementById('ficha-nome').textContent = animal.nome;
-      document.getElementById('ficha-raca').textContent = animal.raca;
-      document.getElementById('ficha-status').textContent = animal.status;
-      document.getElementById('ficha-idade').textContent = animal.idade;
-      document.getElementById('ficha-producao').textContent = `${litrosHoje.toFixed(1)} Litros`;
-      document.getElementById('ficha-obs').textContent = animal.obs || 'Sem observações registradas.';
-
-      // Atualiza visual do bloco de Carência / Mastite na ficha
-      const boxCarencia = document.getElementById('box-carencia-ficha');
-      const statusCarenciaTexto = document.getElementById('status-carencia-texto');
-      const btnToggleCarencia = document.getElementById('btn-toggle-carencia');
-
-      if (animal.carencia) {
-        boxCarencia.className = 'p-3.5 rounded-xl border-2 border-red-500 bg-red-50 space-y-2';
-        statusCarenciaTexto.textContent = '⚠️ EM CARÊNCIA — Leite proibido no tanque';
-        statusCarenciaTexto.className = 'text-sm font-black text-red-800';
-        btnToggleCarencia.textContent = '✓ Liberar Vaca da Carência';
-        btnToggleCarencia.className = 'w-full h-12 rounded-xl font-extrabold text-sm bg-gray-900 text-white active:scale-98';
-      } else {
-        boxCarencia.className = 'p-3.5 rounded-xl border-2 border-gray-300 bg-gray-50 space-y-2';
-        statusCarenciaTexto.textContent = '✓ Leite liberado para o tanque';
-        statusCarenciaTexto.className = 'text-sm font-extrabold text-agro-dark';
-        btnToggleCarencia.textContent = '⚠️ Marcar em Carência (Antibiótico / Mastite)';
-        btnToggleCarencia.className = 'w-full h-12 rounded-xl font-extrabold text-sm bg-red-600 text-white active:scale-98';
-      }
-
-      btnToggleCarencia.onclick = () => alternarCarenciaAnimal(animal.id);
-
-      const btnOrdenhar = document.getElementById('ficha-btn-ordenhar');
-      if (animal.status === 'Em lactação') {
-        btnOrdenhar.classList.remove('hidden');
-        btnOrdenhar.onclick = () => {
-          fecharModal('modal-ficha');
-          irParaOrdenha(animal.id);
-        };
-      } else {
-        btnOrdenhar.classList.add('hidden');
-      }
-
-      document.getElementById('modal-ficha').classList.remove('hidden');
-    }
-
-    function alternarCarenciaAnimal(id) {
-      const animal = estado.animais.find(a => a.id === id);
-      if (!animal) return;
-
-      animal.carencia = !animal.carencia;
-      salvarEstado();
-      renderizarTudo();
-      verFichaAnimal(id);
-
-      if (animal.carencia) {
-        mostrarToast(`⚠️ ${animal.nome} marcada em CARÊNCIA! Tanque protegido.`);
-      } else {
-        mostrarToast(`✓ ${animal.nome} liberada para ordenha no tanque!`);
-      }
-    }
-
-    function abrirModalNovaVaca() {
-      document.getElementById('modal-nova-vaca').classList.remove('hidden');
-    }
-
-    function salvarNovoAnimal(e) {
-      e.preventDefault();
-      const brinco = document.getElementById('nova-vaca-brinco').value.trim();
-      const nome = document.getElementById('nova-vaca-nome').value.trim();
-      const raca = document.getElementById('nova-vaca-raca').value;
-      const status = document.getElementById('nova-vaca-status').value;
-
-      estado.animais.unshift({
-        id: Date.now(),
-        brinco,
-        nome,
-        raca,
-        status,
-        idade: 'Recém-cadastrada',
-        carencia: false,
-        obs: 'Animal cadastrado via aplicativo.'
-      });
-
-      salvarEstado();
-      fecharModal('modal-nova-vaca');
-      e.target.reset();
-      renderizarTudo();
-      mostrarToast(`✓ ${nome} (#${brinco}) adicionada ao rebanho!`);
-    }
-
-    // =====================================================================
-    // CONTROLE LEITEIRO (ORDENHA COM TRAVA DE CARÊNCIA)
-    // =====================================================================
-    function renderizarControleLeiteiro() {
-      const select = document.getElementById('select-vaca-ordenha');
-      const vacasLactacao = estado.animais.filter(a => a.status === 'Em lactação');
-      const vacasCarencia = vacasLactacao.filter(a => a.carencia);
-
-      // Banner superior avisando sobre vacas em carência
-      const bannerCarencia = document.getElementById('banner-aviso-carencia');
-      if (vacasCarencia.length > 0) {
-        const nomes = vacasCarencia.map(v => `${v.nome} (#${v.brinco})`).join(', ');
-        document.getElementById('texto-aviso-carencia').textContent =
-          `Vacas em carência hoje: ${nomes}. O leite delas deve ser ordenhado por último e descartado.`;
-        bannerCarencia.classList.remove('hidden');
-      } else {
-        bannerCarencia.classList.add('hidden');
-      }
-
-      const valorAnterior = select.value;
-      select.innerHTML = vacasLactacao.map(v => {
-        const tagCarencia = v.carencia ? ' [⚠️ CARÊNCIA - NÃO MISTURAR]' : '';
-        return `<option value="${v.id}">#${v.brinco} — ${v.nome} (${v.raca})${tagCarencia}</option>`;
-      }).join('');
-
-      if (valorAnterior && vacasLactacao.some(v => String(v.id) === String(valorAnterior))) {
-        select.value = valorAnterior;
-      }
-
-      verificarVacaSelecionadaOrdenha();
-
-      const historico = document.getElementById('historico-ordenhas-hoje');
-      if (estado.ordenhasHoje.length === 0) {
-        historico.innerHTML = `<p class="text-sm text-agro-muted py-2">Nenhuma ordenha lançada hoje.</p>`;
-      } else {
-        historico.innerHTML = [...estado.ordenhasHoje].reverse().map(o => `
-          <div class="py-3 flex items-center justify-between">
-            <div>
-              <p class="font-extrabold text-agro-ink text-base">${o.animalNome}</p>
-              <span class="text-xs font-bold text-agro-muted">${o.turno} • às ${o.hora}</span>
-            </div>
-            <span class="text-lg font-black text-agro-dark bg-agro-light px-3 py-1 rounded-lg">
-              +${Number(o.litros).toFixed(1)} L
-            </span>
-          </div>
-        `).join('');
-      }
-    }
-
-    function verificarVacaSelecionadaOrdenha() {
-      const animalId = Number(document.getElementById('select-vaca-ordenha').value);
-      const animal = estado.animais.find(a => a.id === animalId);
-      const alertaBloqueio = document.getElementById('alerta-bloqueio-vaca');
-      const btnSalvar = document.getElementById('btn-salvar-ordenha');
-
-      if (animal && animal.carencia) {
-        alertaBloqueio.classList.remove('hidden');
-        btnSalvar.disabled = true;
-        btnSalvar.className = 'w-full h-16 bg-gray-400 text-gray-800 font-black text-lg rounded-xl cursor-not-allowed';
-        btnSalvar.textContent = '🚫 BLOQUEADO (LEITE EM CARÊNCIA)';
-      } else {
-        alertaBloqueio.classList.add('hidden');
-        btnSalvar.disabled = false;
-        btnSalvar.className = 'w-full h-16 bg-agro-primary hover:bg-agro-dark active:scale-98 text-white font-black text-xl rounded-xl shadow-lg transition';
-        btnSalvar.textContent = '✓ SALVAR PRODUÇÃO';
-      }
-    }
-
-    function irParaOrdenha(animalId) {
-      mudarAba('ordenha');
-      document.getElementById('select-vaca-ordenha').value = animalId;
-      verificarVacaSelecionadaOrdenha();
-      document.getElementById('input-litros').focus();
-    }
-
-    function selecionarTurno(turno) {
-      document.getElementById('input-turno').value = turno;
-      const btnManha = document.getElementById('btn-turno-manha');
-      const btnTarde = document.getElementById('btn-turno-tarde');
-
-      if (turno === 'Manhã') {
-        btnManha.className = 'h-14 rounded-xl border-2 border-agro-dark bg-agro-dark text-white font-extrabold text-lg flex items-center justify-center gap-2 transition';
-        btnTarde.className = 'h-14 rounded-xl border-2 border-gray-400 bg-white text-agro-ink font-extrabold text-lg flex items-center justify-center gap-2 transition';
-      } else {
-        btnTarde.className = 'h-14 rounded-xl border-2 border-agro-dark bg-agro-dark text-white font-extrabold text-lg flex items-center justify-center gap-2 transition';
-        btnManha.className = 'h-14 rounded-xl border-2 border-gray-400 bg-white text-agro-ink font-extrabold text-lg flex items-center justify-center gap-2 transition';
-      }
-    }
-
-    function somarLitros(valor) {
-      const input = document.getElementById('input-litros');
-      const atual = parseFloat(input.value) || 0;
-      input.value = (atual + valor).toFixed(1);
-    }
-
-    function salvarOrdenha(e) {
-      e.preventDefault();
-      const animalId = Number(document.getElementById('select-vaca-ordenha').value);
-      const animal = estado.animais.find(a => a.id === animalId);
-
-      if (!animal || animal.carencia) {
-        mostrarToast('🚫 Vaca em carência! Leite não pode ir para o tanque.');
-        return;
-      }
-
-      const turno = document.getElementById('input-turno').value;
-      const litros = parseFloat(document.getElementById('input-litros').value);
-
-      if (!litros || litros <= 0) return;
-
-      const agora = new Date();
-      const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-
-      estado.ordenhasHoje.push({
-        id: Date.now(),
-        animalId,
-        animalNome: `${animal.nome} (#${animal.brinco})`,
-        turno,
-        litros,
-        hora
-      });
-
-      salvarEstado();
-      document.getElementById('input-litros').value = '';
-      renderizarTudo();
-      mostrarToast(`✓ ${litros.toFixed(1)}L salvos para ${animal.nome}!`);
-    }
-
-    // =====================================================================
-    // MANEJO SANITÁRIO E REPRODUTIVO
-    // =====================================================================
-    function renderizarManejo() {
-      const pendentes = estado.manejo.filter(t => !t.concluido);
-      const concluidos = estado.manejo.filter(t => t.concluido);
-
-      const listaPendente = document.getElementById('lista-manejo-pendente');
-      if (pendentes.length === 0) {
-        listaPendente.innerHTML = `
-          <div class="bg-white p-6 rounded-2xl border-2 border-gray-300 text-center">
-            <p class="text-lg font-extrabold text-agro-dark">Tudo em dia no manejo!</p>
-            <p class="text-sm text-agro-muted mt-1">Nenhuma tarefa pendente no momento.</p>
-          </div>
-        `;
-      } else {
-        listaPendente.innerHTML = pendentes.map(t => `
-          <div class="bg-white p-4 rounded-2xl border-2 ${t.urgente ? 'border-amber-400' : 'border-gray-300'} shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black uppercase px-2.5 py-1 rounded-md ${t.urgente ? 'bg-amber-100 text-amber-900' : 'bg-gray-200 text-agro-ink'}">
-                ${t.tipo}
-              </span>
-              <span class="text-xs font-extrabold text-agro-muted">📅 ${t.data}</span>
-            </div>
-            <p class="text-lg font-extrabold text-agro-ink leading-snug">${t.titulo}</p>
-            <button onclick="concluirTarefa(${t.id})"
-              class="w-full h-12 bg-agro-primary hover:bg-agro-dark active:scale-98 text-white font-extrabold text-base rounded-xl shadow transition">
-              ✓ Marcar como Concluído
-            </button>
-          </div>
-        `).join('');
-      }
-
-      const listaConcluido = document.getElementById('lista-manejo-concluido');
-      listaConcluido.innerHTML = concluidos.map(t => `
-        <div class="bg-white p-3.5 rounded-xl border border-gray-300 flex items-center justify-between">
-          <div>
-            <p class="text-sm font-bold text-agro-muted line-through">${t.titulo}</p>
-            <span class="text-xs text-green-700 font-bold">✓ Concluído</span>
-          </div>
-          <button onclick="reabrirTarefa(${t.id})" class="text-xs font-bold text-agro-muted underline px-2 py-1">
-            Desfazer
-          </button>
-        </div>
-      `).join('');
-    }
-
-    function concluirTarefa(id) {
-      const tarefa = estado.manejo.find(t => t.id === id);
-      if (tarefa) {
-        tarefa.concluido = true;
-        salvarEstado();
-        renderizarTudo();
-        mostrarToast('✓ Tarefa marcada como concluída!');
-      }
-    }
-
-    function reabrirTarefa(id) {
-      const tarefa = estado.manejo.find(t => t.id === id);
-      if (tarefa) {
-        tarefa.concluido = false;
-        salvarEstado();
-        renderizarTudo();
-      }
-    }
-
-    function abrirModalNovaTarefa() {
-      document.getElementById('modal-nova-tarefa').classList.remove('hidden');
-    }
-
-    function salvarNovaTarefa(e) {
-      e.preventDefault();
-      const tipo = document.getElementById('nova-tarefa-tipo').value;
-      const titulo = document.getElementById('nova-tarefa-titulo').value.trim();
-      const data = document.getElementById('nova-tarefa-data').value.trim();
-
-      estado.manejo.unshift({
-        id: Date.now(),
-        tipo,
-        titulo,
-        data,
-        urgente: true,
-        concluido: false
-      });
-
-      salvarEstado();
-      fecharModal('modal-nova-tarefa');
-      e.target.reset();
-      renderizarTudo();
-      mostrarToast('✓ Lembrete adicionado à agenda!');
-    }
-
-    function fecharModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    // Inicialização geral
-    function renderizarTudo() {
-      renderizarDashboard();
-      renderizarRebanho();
-      renderizarControleLeiteiro();
-      renderizarManejo();
-    }
-
-    renderizarTudo();
-  </script>
+  <!-- Scripts Carregados em Ordem (Sem type="module" para compatibilidade local file://) -->
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
